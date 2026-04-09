@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitDesi — Fat Loss System</title>
+<style>
+  /* ===== DESIGN SYSTEM ===== */
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0e0c;
+    --bg2: #1a1814;
+    --bg3: #242019;
+    --card: #1e1c18;
+    --border: #2e2b24;
+    --accent: #e8b84b;
+    --accent2: #d4522a;
+    --green: #6dbf7e;
+    --text: #f0ead8;
+    --muted: #8a8070;
+    --red: #e05c5c;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .logo span { color: var(--text); }
+
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  nav button:hover, nav button.active {
+    background: var(--bg3);
+    color: var(--accent);
+  }
+
+  /* ===== MAIN LAYOUT ===== */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  h3 { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    nav button { font-size: 11px; padding: 6px 10px; }
+  }
+  @media (max-width: 480px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ===== STAT CARDS ===== */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.orange::before { background: var(--accent2); }
+
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 36px; color: var(--text); line-height: 1; }
+  .stat-unit { font-size: 14px; color: var(--muted); margin-left: 4px; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* ===== PROGRESS BARS ===== */
+  .progress-wrap { margin-top: 10px; }
+  .progress-bar {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width 0.5s ease;
+  }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.red { background: var(--red); }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+  /* ===== INPUTS ===== */
+  .input-row { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+  input[type="number"], input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--bg2); }
+
+  .btn {
+    background: var(--accent);
+    color: #0f0e0c;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn.outline {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn.danger { background: var(--red); color: white; }
+  .btn.small { padding: 6px 14px; font-size: 12px; }
+
+  /* ===== MEAL PLAN ===== */
+  .day-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .day-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-btn:hover, .day-btn.active { background: var(--accent); color: #0f0e0c; border-color: var(--accent); }
+  .day-btn.veg { border-color: var(--green); }
+  .day-btn.veg.active { background: var(--green); color: #0f0e0c; border-color: var(--green); }
+
+  .meal-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .meal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .meal-type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .meal-macros { font-size: 12px; color: var(--muted); }
+  .meal-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .meal-note { font-size: 12px; color: var(--muted); }
+  .veg-tag { display: inline-block; background: rgba(109,191,126,0.15); color: var(--green); border-radius: 4px; font-size: 10px; padding: 2px 8px; font-weight: 600; margin-left: 8px; }
+  .nonveg-tag { display: inline-block; background: rgba(208,82,42,0.15); color: var(--accent2); border-radius: 4px; font-size: 10px; padding: 2px 8px; font-weight: 600; margin-left: 8px; }
+
+  .day-summary {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 30px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .day-summary .ds-item { text-align: center; }
+  .day-summary .ds-val { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--accent); }
+  .day-summary .ds-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ===== WORKOUT ===== */
+  .month-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .month-tab {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .month-tab.active { background: var(--accent2); color: white; border-color: var(--accent2); }
+
+  .workout-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+  .workout-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .workout-day-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: 6px; }
+  .workout-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+
+  .exercise-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .exercise-item:last-child { border-bottom: none; }
+  .exercise-cb {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .exercise-cb.done { background: var(--green); border-color: var(--green); }
+  .exercise-cb.done::after { content: '✓'; font-size: 11px; color: white; font-weight: 700; }
+  .exercise-name { font-size: 14px; color: var(--text); font-weight: 500; }
+  .exercise-detail { font-size: 12px; color: var(--muted); }
+  .exercise-item.done-item .exercise-name { text-decoration: line-through; color: var(--muted); }
+
+  /* ===== GROCERY ===== */
+  .grocery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .grocery-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 10px; }
+  .grocery-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .grocery-item:last-child { border-bottom: none; }
+  .grocery-qty { color: var(--muted); font-size: 12px; }
+
+  /* ===== PROGRESS ===== */
+  .weight-log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .weight-log-row:last-child { border-bottom: none; }
+  .weight-date { color: var(--muted); font-size: 13px; }
+  .weight-val { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); }
+  .weight-change { font-size: 12px; }
+  .weight-change.down { color: var(--green); }
+  .weight-change.up { color: var(--red); }
+
+  /* Chart */
+  #weightChart {
+    width: 100%;
+    height: 200px;
+    position: relative;
+    margin-top: 10px;
+  }
+  canvas { border-radius: 8px; }
+
+  /* ===== TIPS ===== */
+  .tip-card {
+    background: linear-gradient(135deg, rgba(232,184,75,0.1), rgba(232,184,75,0.03));
+    border: 1px solid rgba(232,184,75,0.25);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .tip-icon { font-size: 22px; flex-shrink: 0; }
+  .tip-title { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .tip-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .spacer { height: 20px; }
+  .tag {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 11px;
+    padding: 2px 8px;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .section-header { margin-bottom: 28px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(109,191,126,0.12);
+    color: var(--green);
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+  .grocery-month-select { margin-bottom: 18px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Fit<span>Desi</span></div>
+  <nav>
+    <button class="active" onclick="showSection('dashboard')">📊 Dashboard</button>
+    <button onclick="showSection('meals')">🍱 Meals</button>
+    <button onclick="showSection('workout')">💪 Workout</button>
+    <button onclick="showSection('grocery')">🛒 Grocery</button>
+    <button onclick="showSection('progress')">📈 Progress</button>
+    <button onclick="showSection('tips')">💡 Tips</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- =================== DASHBOARD =================== -->
+<div id="dashboard" class="section active">
+  <div class="section-header">
+    <div class="badge">🔥 Day Tracker</div>
+    <h1>Good morning!</h1>
+    <p class="subtitle">Female · ~53 kg · Sedentary → Fat Loss Mode</p>
+  </div>
+
+  <!-- Calorie Target Info -->
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="stat-card">
+      <div class="stat-label">Daily Target</div>
+      <div class="stat-value">1200<span class="stat-unit">kcal</span></div>
+      <div class="stat-sub">Fat loss calories</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Consumed</div>
+      <div class="stat-value" id="dash-consumed">0<span class="stat-unit">kcal</span></div>
+      <div class="stat-sub">Today's intake</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Remaining</div>
+      <div class="stat-value" id="dash-remaining">1200<span class="stat-unit">kcal</span></div>
+      <div class="stat-sub">Left for today</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Protein</div>
+      <div class="stat-value" id="dash-protein">0<span class="stat-unit">g</span></div>
+      <div class="stat-sub">Target: 100g</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <!-- Calorie Tracker -->
+    <div class="card">
+      <h3>Log Food</h3>
+      <div class="input-row">
+        <input type="text" id="food-name" placeholder="Food name (optional)">
+      </div>
+      <div class="input-row">
+        <input type="number" id="food-cal" placeholder="Calories (kcal)">
+        <input type="number" id="food-protein" placeholder="Protein (g)">
+        <button class="btn" onclick="logFood()">Add</button>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px">
+          <span>Calorie Progress</span>
+          <span id="cal-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="cal-bar" style="width:0%"></div></div>
+        <div class="progress-labels"><span>0</span><span>1200 kcal</span></div>
+      </div>
+      <div class="progress-wrap" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px">
+          <span>Protein Progress</span>
+          <span id="protein-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill green" id="protein-bar" style="width:0%"></div></div>
+        <div class="progress-labels"><span>0g</span><span>100g</span></div>
+      </div>
+    </div>
+
+    <!-- Food Log -->
+    <div class="card">
+      <div class="row-between">
+        <h3>Today's Log</h3>
+        <button class="btn outline small" onclick="clearLog()">Clear</button>
+      </div>
+      <div id="food-log-list" style="max-height:200px;overflow-y:auto">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No food logged yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weight Log Today -->
+  <div class="card">
+    <h3>Log Today's Weight</h3>
+    <div class="input-row">
+      <input type="number" id="today-weight" placeholder="Your weight in kg (e.g. 53.2)" step="0.1">
+      <button class="btn" onclick="logWeight()">Log Weight</button>
+    </div>
+    <div id="last-weight" style="font-size:13px;color:var(--muted)">No weight logged yet</div>
+  </div>
+
+  <!-- Quick Tips -->
+  <div class="spacer"></div>
+  <div class="grid-3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:28px;margin-bottom:8px">💧</div>
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Water Goal</div>
+      <div style="font-size:24px;font-family:'Playfair Display',serif;color:var(--accent)">2.5L</div>
+      <div style="font-size:12px;color:var(--muted)">8–10 glasses/day</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:28px;margin-bottom:8px">😴</div>
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Sleep Goal</div>
+      <div style="font-size:24px;font-family:'Playfair Display',serif;color:var(--accent)">7–8h</div>
+      <div style="font-size:12px;color:var(--muted)">Critical for fat loss</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:28px;margin-bottom:8px">🚶</div>
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Steps Goal</div>
+      <div style="font-size:24px;font-family:'Playfair Display',serif;color:var(--accent)">7,000</div>
+      <div style="font-size:12px;color:var(--muted)">Walk 30–45 min/day</div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MEALS =================== -->
+<div id="meals" class="section">
+  <div class="section-header">
+    <div class="badge">🍱 Diet Plan</div>
+    <h1>Meal Planner</h1>
+    <p class="subtitle">4-Month Indian Diet Plan · 1200 kcal · ~100g Protein/day</p>
+  </div>
+
+  <div class="row-between" style="flex-wrap:wrap;gap:10px">
+    <div class="month-tabs" id="meal-month-tabs">
+      <div class="month-tab active" onclick="selectMealMonth(0,this)">Month 1</div>
+      <div class="month-tab" onclick="selectMealMonth(1,this)">Month 2</div>
+      <div class="month-tab" onclick="selectMealMonth(2,this)">Month 3</div>
+      <div class="month-tab" onclick="selectMealMonth(3,this)">Month 4</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">🟢 = Vegetarian day &nbsp; 🟠 = Non-Veg day</div>
+  </div>
+
+  <div class="day-nav" id="day-nav"></div>
+  <div class="day-summary" id="day-summary"></div>
+  <div id="meal-display"></div>
+
+  <!-- Grocery note -->
+  <div style="background:rgba(232,184,75,0.07);border:1px solid rgba(232,184,75,0.2);border-radius:10px;padding:14px 18px;margin-top:20px">
+    <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px">📝 COOKING NOTES</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7">
+      • Cook dal with turmeric + 1 tsp ghee tadka. Keep it medium-thick. &nbsp;|&nbsp;
+      • Roti: 30g atta = 1 medium roti ≈ 80 kcal. &nbsp;|&nbsp;
+      • Chicken: boil/grill/bake — avoid oil-heavy curries. Add minimal oil. &nbsp;|&nbsp;
+      • Eggs: boiled or scrambled with 1 tsp oil max. &nbsp;|&nbsp;
+      • Rice: 30g raw = 1 katori cooked ≈ 100 kcal. Prefer brown rice from Month 2. &nbsp;|&nbsp;
+      • All sabzis: cook with 1 tsp oil, onion, tomato, standard masalas. &nbsp;|&nbsp;
+      • Paneer: low-fat preferred. 100g = 22g protein.
+    </div>
+  </div>
+</div>
+
+<!-- =================== WORKOUT =================== -->
+<div id="workout" class="section">
+  <div class="section-header">
+    <div class="badge">💪 Training Plan</div>
+    <h1>Workout Plan</h1>
+    <p class="subtitle">4-Month Progressive Plan · Beginner → Intermediate · Home + Gym</p>
+  </div>
+
+  <div class="month-tabs" id="workout-month-tabs">
+    <div class="month-tab active" onclick="selectWorkoutMonth(0,this)">Month 1 — Beginner</div>
+    <div class="month-tab" onclick="selectWorkoutMonth(1,this)">Month 2 — Foundation</div>
+    <div class="month-tab" onclick="selectWorkoutMonth(2,this)">Month 3 — Build</div>
+    <div class="month-tab" onclick="selectWorkoutMonth(3,this)">Month 4 — Intensity</div>
+  </div>
+
+  <div id="workout-info" class="card" style="margin-bottom:18px"></div>
+  <div class="workout-day-grid" id="workout-display"></div>
+</div>
+
+<!-- =================== GROCERY =================== -->
+<div id="grocery" class="section">
+  <div class="section-header">
+    <div class="badge">🛒 Weekly Shopping</div>
+    <h1>Grocery List</h1>
+    <p class="subtitle">Monthly rotating grocery lists based on your meal plan</p>
+  </div>
+
+  <div class="month-tabs grocery-month-select">
+    <div class="month-tab active" onclick="selectGroceryMonth(0,this)">Month 1</div>
+    <div class="month-tab" onclick="selectGroceryMonth(1,this)">Month 2</div>
+    <div class="month-tab" onclick="selectGroceryMonth(2,this)">Month 3</div>
+    <div class="month-tab" onclick="selectGroceryMonth(3,this)">Month 4</div>
+  </div>
+  <div class="grocery-grid" id="grocery-display"></div>
+</div>
+
+<!-- =================== PROGRESS =================== -->
+<div id="progress" class="section">
+  <div class="section-header">
+    <div class="badge">📈 Tracking</div>
+    <h1>Progress Tracker</h1>
+    <p class="subtitle">Monitor your fat loss journey week by week</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <h3>Weight Log</h3>
+      <div id="weight-log-list" style="max-height:280px;overflow-y:auto">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No entries yet. Log weight from dashboard.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Weight Chart</h3>
+      <canvas id="weightChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Milestones</h3>
+    <div id="milestone-display"></div>
+  </div>
+</div>
+
+<!-- =================== TIPS =================== -->
+<div id="tips" class="section">
+  <div class="section-header">
+    <div class="badge">💡 Lifestyle</div>
+    <h1>Fat Loss Tips</h1>
+    <p class="subtitle">Science-backed, practical advice for sustainable results</p>
+  </div>
+
+  <div style="columns:2;column-gap:16px">
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🍽️</div>
+      <div>
+        <div class="tip-title">Eat protein first at every meal</div>
+        <div class="tip-text">Eating dal, eggs, or paneer before rice/roti reduces total calories consumed by 15–20%. It also keeps you full for 3–4 hours.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">💧</div>
+      <div>
+        <div class="tip-title">Drink water before every meal</div>
+        <div class="tip-text">500ml water 30 minutes before meals reduces hunger significantly. Many cravings are just thirst.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🌙</div>
+      <div>
+        <div class="tip-title">Stop eating 2–3 hrs before bed</div>
+        <div class="tip-text">Your last meal should be by 8–9 PM. Late eating spikes insulin when activity is lowest, storing fat easily.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🥗</div>
+      <div>
+        <div class="tip-title">Fill half your plate with vegetables</div>
+        <div class="tip-text">Cucumber, tomato, leafy greens add bulk and fibre for almost zero calories. Eat these first.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🚫</div>
+      <div>
+        <div class="tip-title">Avoid liquid calories</div>
+        <div class="tip-text">Chai with sugar, juices, soft drinks = 100–300 hidden calories per glass. Switch to black coffee, green tea, or nimbu pani without sugar.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">📅</div>
+      <div>
+        <div class="tip-title">Weigh yourself once a week</div>
+        <div class="tip-text">Daily fluctuations are normal (water, salt, hormones). Track weekly on the same day, same time, after morning toilet.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🧘</div>
+      <div>
+        <div class="tip-title">Stress = fat storage</div>
+        <div class="tip-text">Cortisol spikes from stress cause belly fat retention. 10 minutes of breathing/meditation daily helps. Prioritize sleep.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🏃</div>
+      <div>
+        <div class="tip-title">NEAT is huge for fat loss</div>
+        <div class="tip-text">Non-Exercise Activity (walking, standing, stairs) can burn 200–400 extra kcal/day for sedentary people. Take every opportunity to move.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">🍛</div>
+      <div>
+        <div class="tip-title">Cook in batch on Sundays</div>
+        <div class="tip-text">Boil 6 eggs, cook a pot of dal, grill chicken for 3 days. Prepared food removes decision fatigue and junk food temptation.</div>
+      </div>
+    </div>
+    <div class="tip-card" style="break-inside:avoid;margin-bottom:12px">
+      <div class="tip-icon">📉</div>
+      <div>
+        <div class="tip-title">A plateau is normal</div>
+        <div class="tip-text">If weight stalls for 2 weeks: add 1,000 steps/day OR reduce 50 kcal. Don't slash calories drastically.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// =============================================
+// DATA — MEAL PLANS (4 months, 7 days each)
+// =============================================
+
+const mealPlans = [
+  // MONTH 1
+  [
+    { // Mon - Non-veg
+      isVeg: false,
+      meals: [
+        { type: 'Breakfast', name: '2 Boiled Eggs + 1 Roti + Chai (no sugar)', cal: 290, protein: 16, note: 'Use masala chai with less milk, no sugar' },
+        { type: 'Snack', name: 'Apple + 10 Almonds', cal: 120, protein: 3, note: 'Eat slowly, chew well' },
+        { type: 'Lunch', name: 'Dal Tadka + 2 Rotis + Cucumber Raita', cal: 380, protein: 18, note: 'Moong/toor dal, thick. No cream in raita.' },
+        { type: 'Snack', name: 'Green Tea + 1 Banana', cal: 100, protein: 1, note: 'No sugar in green tea' },
+        { type: 'Dinner', name: 'Grilled Chicken (100g) + Vegetable Sabzi + 1 Roti', cal: 310, protein: 28, note: 'Bake or grill chicken with minimal oil. Palak/mixed veg sabzi.' },
+      ]
+    },
+    { // Tue - VEG mandatory
+      isVeg: true,
+      meals: [
+        { type: 'Breakfast', name: 'Oats Upma with vegetables', cal: 250, protein: 9, note: 'Add onion, tomato, peas, mustard seeds' },
+        { type: 'Snack', name: '1 Banana + 1 tbsp Peanut Butter', cal: 155, protein: 4, note: 'Natural peanut butter, unsweetened' },
+        { type: 'Lunch', name: 'Rajma (1 katori) + 1 Roti + Salad', cal: 350, protein: 15, note: 'Less oil, add ginger-garlic in rajma' },
+        { type: 'Snack', name: 'Buttermilk (chaas) 1 glass', cal: 50, protein: 3, note: 'Add jeera and pudina' },
+        { type: 'Dinner', name: 'Paneer Bhurji (75g paneer) + 2 Rotis + Salad', cal: 395, protein: 20, note: 'Scramble paneer with onion/tomato. 1 tsp oil only.' },
+      ]
+    },
+    { // Wed - Non-veg
+      isVeg: false,
+      meals: [
+        { type: 'Breakfast', name: '3 Egg Whites + 1 Egg Omelette + 1 Roti', cal: 270, protein: 20, note: 'Cook with minimal oil on non-stick pan' },
+        { type: 'Snack', name: 'Roasted Chana (30g)', cal: 110, protein: 7, note: 'Plain or lightly spiced, no oil' },
+        { type: 'Lunch', name: 'Chicken Curry (100g) + 1 Roti + Vegetable Sabzi', cal: 390, protein: 29, note: 'Less oil curry, add spinach to curry' },
+        { type: 'Snack', name: 'Cucumber + Carrot sticks with hummus', cal: 80, protein: 3, note: 'Or with homemade curd dip' },
+        { type: 'Dinner', name: 'Moong Dal + 1 Roti + Sabzi', cal: 320, protein: 15, note: 'Light dinner. Yellow moong, well-cooked.' },
+      ]
+    },
+    { // Thu - VEG
+      isVeg: true,
+      meals: [
+        { type: 'Breakfast', name: 'Poha with peas + 1 boiled egg (or skip for full veg)', cal: 260, protein: 8, note: 'Add lemon + coriander. 1.5 cups poha.' },
+        { type: 'Snack', name: 'Mixed fruit (1 cup)', cal: 80, protein: 1, note: 'Papaya/watermelon/orange, no sugar' },
+        { type: 'Lunch', name: 'Chana Masala + 1 Roti + Salad', cal: 360, protein: 16, note: 'Boiled kabuli chana with tomato base' },
+        { type: 'Snack', name: 'Low-fat curd (100g)', cal: 60, protein: 6, note: 'Plain, no sugar' },
+        { type: 'Dinner', name: 'Palak Paneer (75g paneer) + 1 Roti', cal: 360, protein: 19, note: 'Blanch spinach first. Minimal cream.' },
+      ]
+    },
+    { // Fri - Non-veg
+      isVeg: false,
+      meals: [
+        { type: 'Breakfast', name: '2 Scrambled Eggs + Toast (brown bread, 1 slice)', cal: 265, protein: 14, note: 'Use 1 tsp ghee for eggs' },
+        { type: 'Snack', name: 'Lassi (thin, no sugar) 1 glass', cal: 90, protein: 5, note: 'Add roasted jeera' },
+        { type: 'Lunch', name: 'Fish Curry (rohu/surmai 100g) + Rice (1 katori) + Salad', cal: 380, protein: 24, note: 'Minimal oil curry. Brown rice preferred.' },
+        { type: 'Snack', name: 'Green Tea + Handful of Walnuts (4–5)', cal: 95, protein: 2, note: 'Healthy fats, eat slowly' },
+        { type: 'Dinner', name: 'Dal Makhani (less butter) + 2 Rotis + Salad', cal: 370, protein: 16, note: 'Skip cream. Use 1 tsp butter only.' },
+      ]
+    },
+    { // Sat - Non-veg (flex)
+      isVeg: false,
+      meals: [
+        { type: 'Breakfast', name: 'Upma with vegetables + 2 boiled eggs', cal: 300, protein: 17, note: 'Suji upma with onion, peas, tomato' },
+        { type: 'Snack', name: 'Apple', cal: 80, protein: 0, note: 'Whole fruit, not juice' },
+        { type: 'Lunch', name: 'Chicken Biryani (small portion, 200g) + Raita', cal: 400, protein: 25, note: 'Home-cooked, less oil, add vegetables in biryani' },
+        { type: 'Snack', name: 'Roasted Makhana (1 bowl)', cal: 90, protein: 3, note: 'Light snack, ghee-roasted with salt' },
+        { type: 'Dinner', name: 'Soup (vegetable/chicken) + 1 Roti', cal: 250, protein: 12, note: 'Clear soup preferred. Light dinner on Saturday.' },
+      ]
+    },
+    { // Sun - VEG
+      isVeg: true,
+      meals: [
+        { type: 'Breakfast', name: 'Besan Chilla (2) with curd', cal: 280, protein: 14, note: 'Add grated veggies in batter. 1 tsp oil.' },
+        { type: 'Snack', name: 'Coconut water (1 glass)', cal: 45, protein: 0, note: 'Natural electrolytes' },
+        { type: 'Lunch', name: 'Chole (1 katori) + 2 Rotis + Onion Salad', cal: 390, protein: 16, note: 'Light gravy chole, add amchur' },
+        { type: 'Snack', name: 'Roasted Chana + Jaggery piece (small)', cal: 100, protein: 5, note: 'Traditional snack combo' },
+        { type: 'Dinner', name: 'Khichdi (dal+rice, 1.5 katori) + Ghee (1 tsp) + Papad', cal: 340, protein: 13, note: 'Comfort food. Easy to digest. Add ghee after cooking.' },
+      ]
+    },
+  ],
+  // MONTH 2 — Slight variety
+  [
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: '2 Eggs + Oats Porridge (plain, 40g)', cal: 295, protein: 17, note: 'Oats with water, top with nuts' },
+      { type: 'Snack', name: 'Orange + Roasted Chana (20g)', cal: 105, protein: 5, note: 'Vitamin C helps iron absorption' },
+      { type: 'Lunch', name: 'Egg Bhurji (2 eggs) + 2 Rotis + Sabzi', cal: 375, protein: 20, note: 'Add onion, tomato, green chilli' },
+      { type: 'Snack', name: 'Curd (100g) + Flaxseeds (1 tsp)', cal: 70, protein: 6, note: 'Flaxseeds help with hormones' },
+      { type: 'Dinner', name: 'Baked Fish (surmai 120g) + Sautéed Vegetables', cal: 300, protein: 28, note: 'Bake with lemon, turmeric, minimal oil' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Moong Dal Chilla (2) + Green Chutney', cal: 255, protein: 14, note: 'High protein veg breakfast' },
+      { type: 'Snack', name: 'Mixed Nuts (15g) + Black Coffee', cal: 95, protein: 2, note: 'No sugar coffee' },
+      { type: 'Lunch', name: 'Sambar (2 bowls) + Brown Rice (1 katori)', cal: 340, protein: 14, note: 'Add lots of veggies in sambar' },
+      { type: 'Snack', name: 'Buttermilk + Sprouts (½ cup)', cal: 90, protein: 7, note: 'Moong sprouts with lemon' },
+      { type: 'Dinner', name: 'Paneer Tikka (grilled, 100g) + 1 Roti + Salad', cal: 370, protein: 23, note: 'Marinate paneer in low-fat curd + spices. Grill.' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Chicken Sandwich (brown bread) + 1 egg', cal: 310, protein: 25, note: 'Boiled chicken shredded, 2 slices bread' },
+      { type: 'Snack', name: 'Guava (1 medium)', cal: 70, protein: 1, note: 'High fibre, high vitamin C' },
+      { type: 'Lunch', name: 'Matar Paneer (small) + 1 Roti + Dal', cal: 385, protein: 20, note: 'Less oil base. Mostly peas + paneer.' },
+      { type: 'Snack', name: 'Roasted Makhana (1 bowl)', cal: 90, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Chicken Soup + 1 Roti', cal: 265, protein: 22, note: 'Clear chicken soup with ginger and veggies' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Idli (3) + Sambar + Coconut Chutney (small)', cal: 260, protein: 9, note: 'South Indian breakfast, light and nutritious' },
+      { type: 'Snack', name: 'Papaya (1 cup)', cal: 55, protein: 1, note: 'Great for digestion' },
+      { type: 'Lunch', name: 'Dal Palak + 2 Rotis + Boondi Raita', cal: 360, protein: 17, note: 'Add spinach to any dal for extra nutrients' },
+      { type: 'Snack', name: 'Peanuts (20g) roasted', cal: 115, protein: 5, note: 'Plain roasted, no oil needed' },
+      { type: 'Dinner', name: 'Vegetable Khichdi + Curd', cal: 330, protein: 12, note: 'Add drumstick, carrot, tomato to khichdi' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Boiled Eggs (2) + Sprout Salad', cal: 225, protein: 18, note: 'Moong sprouts with lemon + chaat masala' },
+      { type: 'Snack', name: 'Banana + Peanut Butter (1 tbsp)', cal: 155, protein: 4, note: '' },
+      { type: 'Lunch', name: 'Keema (50g) + Dal + 1 Roti', cal: 390, protein: 30, note: 'Lean mince, chicken preferred. Cook with minimal oil.' },
+      { type: 'Snack', name: 'Green Tea + 5 Almonds', cal: 40, protein: 2, note: '' },
+      { type: 'Dinner', name: 'Dahi Chicken (100g) + 1 Roti + Salad', cal: 320, protein: 29, note: 'Curd-marinated grilled chicken' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Egg Paratha (1, with 1 egg stuffed) + Curd', cal: 320, protein: 14, note: 'Wheat paratha, minimal ghee' },
+      { type: 'Snack', name: 'Watermelon (2 cups)', cal: 80, protein: 1, note: 'Hydrating, filling, low cal' },
+      { type: 'Lunch', name: 'Mutton Keema (small, 50g) + 2 Rotis + Onion Salad', cal: 400, protein: 24, note: 'Occasional red meat. Lean keema.' },
+      { type: 'Snack', name: 'Curd (100g)', cal: 60, protein: 6, note: '' },
+      { type: 'Dinner', name: 'Veg Soup + 1 Besan Chilla', cal: 230, protein: 10, note: 'Light dinner after heavier lunch' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Dalia (broken wheat, 40g) with milk + nuts', cal: 290, protein: 10, note: 'Like porridge. Add 5 almonds crushed.' },
+      { type: 'Snack', name: 'Mixed Fruit Salad (1 cup)', cal: 80, protein: 1, note: '' },
+      { type: 'Lunch', name: 'Rajma + Brown Rice (1 katori) + Papad', cal: 375, protein: 16, note: 'Classic rajma chawal, less oil' },
+      { type: 'Snack', name: 'Low fat curd (100g) + Flaxseed', cal: 70, protein: 6, note: '' },
+      { type: 'Dinner', name: 'Paneer Sabzi + 2 Rotis + Salad', cal: 370, protein: 20, note: 'Simple paneer with capsicum and onion' },
+    ]},
+  ],
+  // MONTH 3
+  [
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Protein Oats (oats + 2 eggs scrambled in)', cal: 310, protein: 20, note: 'Cook oats, stir in whisked eggs at end' },
+      { type: 'Snack', name: 'Sprouts Chaat (½ cup)', cal: 80, protein: 7, note: 'Add tomato, onion, lemon, chaat masala' },
+      { type: 'Lunch', name: 'Grilled Chicken (120g) + 1 Roti + Sabzi + Dal', cal: 410, protein: 35, note: 'Bigger protein portion now' },
+      { type: 'Snack', name: 'Cottage cheese (50g paneer) raw + cucumber', cal: 85, protein: 9, note: 'Sprinkle black pepper' },
+      { type: 'Dinner', name: 'Egg Curry (2 eggs) + 1 Roti', cal: 310, protein: 18, note: 'Light gravy. Add spinach.' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Besan Chilla (3) + Curd', cal: 300, protein: 18, note: 'More protein now — 3 chillas' },
+      { type: 'Snack', name: 'Roasted Chana + Cucumber', cal: 100, protein: 7, note: '' },
+      { type: 'Lunch', name: 'Chole + Brown Rice (1 katori) + Salad', cal: 370, protein: 16, note: '' },
+      { type: 'Snack', name: 'Masala Chaas', cal: 50, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Palak Tofu (or Paneer 100g) + 2 Rotis', cal: 390, protein: 24, note: 'Tofu is higher protein, try it in Month 3' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: '3 Egg Omelette with vegetables', cal: 280, protein: 21, note: 'Add capsicum, spinach, onion' },
+      { type: 'Snack', name: 'Greek-style curd with honey (small)', cal: 100, protein: 8, note: 'Strain curd overnight for Greek style' },
+      { type: 'Lunch', name: 'Fish Tikka (120g) + Roti + Dal + Salad', cal: 400, protein: 30, note: 'Baked/grilled fish with marinade' },
+      { type: 'Snack', name: 'Makhana (1 bowl)', cal: 90, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Chicken Soup (clear) + 2 Roti', cal: 320, protein: 26, note: 'Protein-rich clear soup' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Moong Dal Dosa (2) + Sambar', cal: 290, protein: 14, note: 'High protein dosa variation' },
+      { type: 'Snack', name: 'Peanuts + Jaggery (small piece)', cal: 110, protein: 5, note: '' },
+      { type: 'Lunch', name: 'Dal (mixed, 2 katori) + 2 Rotis + Aloo Sabzi', cal: 360, protein: 18, note: 'Mixed moong+masoor dal for more protein' },
+      { type: 'Snack', name: 'Low-fat curd', cal: 60, protein: 6, note: '' },
+      { type: 'Dinner', name: 'Paneer Bhurji (100g) + 1 Roti + Salad', cal: 370, protein: 24, note: 'Increased paneer portion in M3' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Egg White Omelette (4 whites) + Toast', cal: 240, protein: 22, note: 'Lower fat, higher protein breakfast' },
+      { type: 'Snack', name: 'Banana + 10 Almonds', cal: 155, protein: 4, note: '' },
+      { type: 'Lunch', name: 'Chicken Rice Bowl (150g chicken + ½ cup brown rice + veg)', cal: 420, protein: 38, note: 'Meal prep style bowl. Season with lemon.' },
+      { type: 'Snack', name: 'Chaas', cal: 50, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Grilled Pomfret/Rohu + Stir-fried veg', cal: 300, protein: 26, note: 'Minimal oil. Season with turmeric + lemon.' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Chicken Sandwich (multigrain) + 1 boiled egg', cal: 330, protein: 26, note: '' },
+      { type: 'Snack', name: 'Watermelon (2 cups)', cal: 80, protein: 1, note: '' },
+      { type: 'Lunch', name: 'Egg Biryani (1.5 katori) + Raita', cal: 400, protein: 22, note: 'Less oil version, add more veggies' },
+      { type: 'Snack', name: 'Roasted Makhana', cal: 90, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Soup + Besan Chilla (2)', cal: 270, protein: 15, note: 'Light dinner on weekend night' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Tofu Scramble with vegetables', cal: 245, protein: 18, note: 'Crumble firm tofu. Cook like bhurji.' },
+      { type: 'Snack', name: 'Apple + Peanut Butter', cal: 155, protein: 4, note: '' },
+      { type: 'Lunch', name: 'Rajma + Brown Rice + Sabzi + Salad', cal: 380, protein: 17, note: '' },
+      { type: 'Snack', name: 'Curd + Flaxseed', cal: 70, protein: 6, note: '' },
+      { type: 'Dinner', name: 'Soya Chunk Curry (100g) + 2 Rotis', cal: 370, protein: 28, note: 'Soya chunks are 50% protein. Soak and cook.' },
+    ]},
+  ],
+  // MONTH 4
+  [
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: '3 Eggs (2 whites + 1 whole) Omelette + Oats (30g)', cal: 300, protein: 23, note: 'Optimized macro breakfast' },
+      { type: 'Snack', name: 'Sprouts Chaat + Green Tea', cal: 85, protein: 7, note: '' },
+      { type: 'Lunch', name: 'Grilled Chicken (150g) + 1 Roti + Dal + Salad', cal: 430, protein: 40, note: 'Highest protein lunch now' },
+      { type: 'Snack', name: 'Low-fat Paneer (50g) raw', cal: 80, protein: 9, note: 'Quick protein snack' },
+      { type: 'Dinner', name: 'Chicken Soup (clear, 150g chicken) + 1 Roti', cal: 310, protein: 30, note: 'Keep dinner light but protein-rich' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Moong Dal Chilla (3) + Curd + Chutney', cal: 310, protein: 20, note: '' },
+      { type: 'Snack', name: 'Roasted Chana (40g)', cal: 145, protein: 9, note: '' },
+      { type: 'Lunch', name: 'Soya Bhurji + 2 Rotis + Salad', cal: 380, protein: 28, note: 'Soya granules bhurji — high protein veg' },
+      { type: 'Snack', name: 'Chaas + Peanuts (15g)', cal: 100, protein: 6, note: '' },
+      { type: 'Dinner', name: 'Paneer + Tofu Mixed Sabzi (100g each) + 1 Roti', cal: 360, protein: 26, note: 'Combine both for maximum protein' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Egg White Bhurji (5 whites) + 2 Rotis', cal: 310, protein: 25, note: '' },
+      { type: 'Snack', name: 'Curd (150g) + Flaxseed', cal: 95, protein: 9, note: '' },
+      { type: 'Lunch', name: 'Fish (150g grilled) + Brown Rice (1 katori) + Dal', cal: 430, protein: 36, note: '' },
+      { type: 'Snack', name: 'Cucumber + Carrot with Hummus', cal: 80, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Egg Curry (3 eggs) + 1 Roti + Sabzi', cal: 380, protein: 22, note: '' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Dalia Porridge + Boiled Egg (or tofu for full veg)', cal: 295, protein: 14, note: '' },
+      { type: 'Snack', name: 'Mixed Nuts (20g)', cal: 130, protein: 4, note: '' },
+      { type: 'Lunch', name: 'Chole + Dal + 2 Rotis + Salad', cal: 390, protein: 20, note: 'Double protein — chole + dal' },
+      { type: 'Snack', name: 'Sprouts + Low-fat Curd', cal: 110, protein: 11, note: '' },
+      { type: 'Dinner', name: 'Soya Chunk Masala + 2 Rotis', cal: 370, protein: 28, note: '' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Boiled Eggs (3) + Multigrain Toast + Black Coffee', cal: 305, protein: 21, note: '' },
+      { type: 'Snack', name: 'Banana + Almond Butter', cal: 160, protein: 5, note: '' },
+      { type: 'Lunch', name: 'Chicken Bowl: Brown Rice + 150g Chicken + Veggies', cal: 440, protein: 40, note: '' },
+      { type: 'Snack', name: 'Green Tea + Makhana', cal: 90, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Grilled Chicken (100g) + Stir Fry Vegetables', cal: 280, protein: 28, note: 'Lowest cal, highest protein dinner' },
+    ]},
+    { isVeg: false, meals: [
+      { type: 'Breakfast', name: 'Chicken Poha (add 50g chicken to poha)', cal: 310, protein: 20, note: 'Innovative Indian meal prep' },
+      { type: 'Snack', name: 'Watermelon (2 cups)', cal: 80, protein: 1, note: '' },
+      { type: 'Lunch', name: 'Mutton (80g) + 1 Roti + Dal + Salad', cal: 410, protein: 28, note: 'Once a week, lean mutton is fine' },
+      { type: 'Snack', name: 'Chaas', cal: 50, protein: 3, note: '' },
+      { type: 'Dinner', name: 'Egg White Soup + Besan Chilla (2)', cal: 260, protein: 18, note: 'Light dinner' },
+    ]},
+    { isVeg: true, meals: [
+      { type: 'Breakfast', name: 'Tofu Bhurji (150g tofu) + 2 Rotis', cal: 305, protein: 20, note: '' },
+      { type: 'Snack', name: 'Apple + Peanut Butter (1 tbsp)', cal: 155, protein: 4, note: '' },
+      { type: 'Lunch', name: 'Rajma + Soya + Brown Rice + Salad', cal: 395, protein: 24, note: 'Power combo for protein' },
+      { type: 'Snack', name: 'Curd (150g) + Flaxseed', cal: 95, protein: 9, note: '' },
+      { type: 'Dinner', name: 'Paneer Tikka (150g) + Salad', cal: 355, protein: 28, note: 'Grilled paneer as main — Month 4 strength' },
+    ]},
+  ]
+];
+
+// =============================================
+// DATA — WORKOUT PLANS
+// =============================================
+
+const workoutPlans = [
+  { // Month 1 — Beginner
+    info: 'Focus: Learn movements, build habit. 3 workout days + 2 cardio. Home-friendly. Rest 60–90 sec between sets.',
+    calorieBump: 0,
+    days: [
+      { day: 'Monday', title: 'Full Body A', type: 'strength', exercises: [
+        { name: 'Bodyweight Squats', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Wall Push-ups', detail: '3 sets × 10 reps | Rest 60s' },
+        { name: 'Glute Bridges', detail: '3 sets × 15 reps | Rest 60s' },
+        { name: 'Standing Calf Raises', detail: '3 sets × 15 reps | Rest 45s' },
+        { name: 'Plank Hold', detail: '3 sets × 20 sec | Rest 60s' },
+      ]},
+      { day: 'Tuesday', title: 'Light Cardio + Stretch', type: 'cardio', exercises: [
+        { name: 'Brisk Walk', detail: '30 minutes | Outdoor/treadmill' },
+        { name: 'Full Body Stretching', detail: '10 minutes | Hold each stretch 30s' },
+      ]},
+      { day: 'Wednesday', title: 'Full Body B', type: 'strength', exercises: [
+        { name: 'Reverse Lunges', detail: '3 sets × 10 each leg | Rest 60s' },
+        { name: 'Knee Push-ups', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Superman Hold', detail: '3 sets × 12 reps | Rest 45s' },
+        { name: 'Side Leg Raises', detail: '3 sets × 15 each | Rest 45s' },
+        { name: 'Dead Bug', detail: '3 sets × 8 each side | Rest 60s' },
+      ]},
+      { day: 'Thursday', title: 'Rest / Walk', type: 'rest', exercises: [
+        { name: 'Active Rest', detail: 'Leisurely 20–30 min walk. No intense exercise.' },
+      ]},
+      { day: 'Friday', title: 'Full Body C + Core', type: 'strength', exercises: [
+        { name: 'Step-ups (chair/stairs)', detail: '3 sets × 10 each | Rest 60s' },
+        { name: 'Incline Push-ups', detail: '3 sets × 10 reps | Rest 60s' },
+        { name: 'Hip Thrusts (floor)', detail: '3 sets × 15 reps | Rest 60s' },
+        { name: 'Crunches', detail: '3 sets × 15 reps | Rest 45s' },
+        { name: 'Leg Raises', detail: '3 sets × 10 reps | Rest 60s' },
+      ]},
+      { day: 'Saturday', title: 'Cardio — Beginner', type: 'cardio', exercises: [
+        { name: 'Brisk Walk / Light Jog', detail: '35 minutes | Interval: 3 min walk, 1 min jog' },
+        { name: 'Jump Rope (or spot jog)', detail: '5 min × 2 sets | Rest 2 min between' },
+      ]},
+      { day: 'Sunday', title: 'Complete Rest', type: 'rest', exercises: [
+        { name: 'Full Rest', detail: 'Sleep well. Prepare meals for the week.' },
+      ]},
+    ]
+  },
+  { // Month 2 — Foundation
+    info: 'Focus: Build strength base, increase cardio duration. Add light weights/dumbbells if possible. Rest 60 sec between sets.',
+    calorieBump: 100,
+    days: [
+      { day: 'Monday', title: 'Lower Body Push', type: 'strength', exercises: [
+        { name: 'Squats (with water bottles for resistance)', detail: '4 sets × 15 reps | Rest 60s' },
+        { name: 'Sumo Squats', detail: '3 sets × 15 reps | Rest 60s' },
+        { name: 'Walking Lunges', detail: '3 sets × 10 each | Rest 60s' },
+        { name: 'Calf Raises (single leg)', detail: '3 sets × 12 each | Rest 45s' },
+        { name: 'Wall Sit', detail: '3 sets × 30 sec | Rest 60s' },
+      ]},
+      { day: 'Tuesday', title: 'Upper Body + Core', type: 'strength', exercises: [
+        { name: 'Standard Push-ups', detail: '4 sets × 10–12 reps | Rest 60s' },
+        { name: 'Tricep Dips (chair)', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Dumbbell Shoulder Press (or bottles)', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Plank with shoulder tap', detail: '3 sets × 20 taps | Rest 60s' },
+        { name: 'Bicycle Crunches', detail: '3 sets × 20 reps | Rest 45s' },
+      ]},
+      { day: 'Wednesday', title: 'Cardio HIIT', type: 'cardio', exercises: [
+        { name: 'Warm-up: Walk', detail: '5 minutes easy' },
+        { name: 'HIIT Circuit', detail: '20 sec work / 10 sec rest × 5 rounds: Jumping Jacks → High Knees → Squats → Mountain Climbers → Burpees' },
+        { name: 'Cool down', detail: '10 min walk + stretch' },
+      ]},
+      { day: 'Thursday', title: 'Lower Body Pull', type: 'strength', exercises: [
+        { name: 'Romanian Deadlift (water bottles)', detail: '4 sets × 12 reps | Rest 60s' },
+        { name: 'Glute Bridge Marches', detail: '3 sets × 15 each | Rest 60s' },
+        { name: 'Donkey Kicks', detail: '3 sets × 15 each | Rest 45s' },
+        { name: 'Side Lying Clamshells', detail: '3 sets × 15 each | Rest 45s' },
+        { name: 'Single Leg Glute Bridge', detail: '3 sets × 10 each | Rest 60s' },
+      ]},
+      { day: 'Friday', title: 'Full Body Circuit', type: 'strength', exercises: [
+        { name: 'Squat to Press', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Push-up to Renegade Row', detail: '3 sets × 8 each side | Rest 60s' },
+        { name: 'Reverse Lunge to Knee Drive', detail: '3 sets × 10 each | Rest 60s' },
+        { name: 'Plank Hip Dips', detail: '3 sets × 20 reps | Rest 45s' },
+        { name: 'Jump Squats', detail: '3 sets × 10 reps | Rest 60s' },
+      ]},
+      { day: 'Saturday', title: 'Steady State Cardio', type: 'cardio', exercises: [
+        { name: 'Brisk Walk or Light Jog', detail: '45 minutes continuous | Keep heart rate moderate' },
+        { name: 'Stretching', detail: '10–15 minutes full body' },
+      ]},
+      { day: 'Sunday', title: 'Active Recovery', type: 'rest', exercises: [
+        { name: 'Yoga / Light stretching', detail: '20–30 min. Focus on hip flexors, hamstrings, shoulders.' },
+      ]},
+    ]
+  },
+  { // Month 3 — Build
+    info: 'Focus: Compound movements, gym access preferred. Build muscle to accelerate fat loss. Rest 45–60 sec. Up the weights.',
+    calorieBump: 150,
+    days: [
+      { day: 'Monday', title: 'Legs & Glutes', type: 'strength', exercises: [
+        { name: 'Barbell/Dumbbell Squats', detail: '4 sets × 12 reps | Challenging weight | Rest 60s' },
+        { name: 'Romanian Deadlift', detail: '4 sets × 10 reps | Rest 60s' },
+        { name: 'Leg Press (gym)', detail: '3 sets × 15 reps | Rest 60s' },
+        { name: 'Hip Thrusts (weighted)', detail: '4 sets × 12 reps | Rest 60s' },
+        { name: 'Leg Curl Machine', detail: '3 sets × 12 reps | Rest 45s' },
+      ]},
+      { day: 'Tuesday', title: 'Push (Chest, Shoulders, Triceps)', type: 'strength', exercises: [
+        { name: 'Dumbbell Chest Press', detail: '4 sets × 12 reps | Rest 60s' },
+        { name: 'Incline Dumbbell Press', detail: '3 sets × 10 reps | Rest 60s' },
+        { name: 'Lateral Raises', detail: '4 sets × 15 reps | Rest 45s' },
+        { name: 'Overhead Press (DB)', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Tricep Pushdown (cable/band)', detail: '4 sets × 15 reps | Rest 45s' },
+      ]},
+      { day: 'Wednesday', title: 'HIIT + Abs', type: 'cardio', exercises: [
+        { name: 'Treadmill Intervals', detail: '20 min: 1 min fast / 1 min slow alternating' },
+        { name: 'Hanging Leg Raises', detail: '3 sets × 12 reps | Rest 45s' },
+        { name: 'Cable Crunches', detail: '3 sets × 15 reps | Rest 45s' },
+        { name: 'Russian Twists (weighted)', detail: '3 sets × 20 total | Rest 45s' },
+        { name: 'Plank 1 minute', detail: '3 sets | Rest 60s' },
+      ]},
+      { day: 'Thursday', title: 'Pull (Back, Biceps)', type: 'strength', exercises: [
+        { name: 'Lat Pulldown (gym)', detail: '4 sets × 12 reps | Rest 60s' },
+        { name: 'Seated Cable Row', detail: '4 sets × 12 reps | Rest 60s' },
+        { name: 'Dumbbell Row', detail: '3 sets × 12 each side | Rest 60s' },
+        { name: 'Face Pulls (cable/band)', detail: '3 sets × 15 reps | Rest 45s' },
+        { name: 'Bicep Curls', detail: '4 sets × 12 reps | Rest 45s' },
+      ]},
+      { day: 'Friday', title: 'Lower Body + Core', type: 'strength', exercises: [
+        { name: 'Bulgarian Split Squat', detail: '4 sets × 10 each | Rest 60s' },
+        { name: 'Sumo Deadlift (light)', detail: '3 sets × 12 reps | Rest 60s' },
+        { name: 'Abductor Machine', detail: '3 sets × 20 reps | Rest 45s' },
+        { name: 'Reverse Crunches', detail: '3 sets × 15 reps | Rest 45s' },
+        { name: 'Side Plank', detail: '3 sets × 30 sec each | Rest 45s' },
+      ]},
+      { day: 'Saturday', title: 'Cardio — Zone 2', type: 'cardio', exercises: [
+        { name: 'Steady jog / elliptical / cycling', detail: '45–50 minutes at moderate pace (can hold conversation)' },
+      ]},
+      { day: 'Sunday', title: 'Rest & Recovery', type: 'rest', exercises: [
+        { name: 'Complete rest or Yoga', detail: '20 min light stretching. Foam roll if available.' },
+      ]},
+    ]
+  },
+  { // Month 4 — Intensity
+    info: 'Focus: Strength + conditioning. Supersets, higher reps, more volume. Calorie deficit + muscle retention. Rest 45 sec (supersets) or 60 sec (compounds).',
+    calorieBump: 150,
+    days: [
+      { day: 'Monday', title: 'Legs — Power + Volume', type: 'strength', exercises: [
+        { name: 'Back Squat', detail: '5 sets × 8 reps | Heavy | Rest 90s' },
+        { name: 'SUPERSET: Walking Lunges + Leg Curl', detail: '4 rounds × 12 each | Rest 60s between rounds' },
+        { name: 'Leg Press (high reps)', detail: '3 sets × 20 reps | Light-moderate | Rest 45s' },
+        { name: 'Hip Thrust (max weight)', detail: '4 sets × 10 reps | Rest 60s' },
+        { name: 'Jump Squats (finisher)', detail: '3 sets × 15 | Rest 45s' },
+      ]},
+      { day: 'Tuesday', title: 'Push — Strength', type: 'strength', exercises: [
+        { name: 'Dumbbell Bench Press', detail: '5 sets × 8 reps | Rest 60s' },
+        { name: 'SUPERSET: Lateral Raise + Front Raise', detail: '4 rounds × 12 each | Rest 60s' },
+        { name: 'Arnold Press', detail: '3 sets × 10 reps | Rest 60s' },
+        { name: 'Tricep Dips (weighted if possible)', detail: '4 sets × 12 reps | Rest 45s' },
+        { name: 'Diamond Push-ups', detail: '3 sets × max reps | Rest 45s' },
+      ]},
+      { day: 'Wednesday', title: 'HIIT Conditioning', type: 'cardio', exercises: [
+        { name: 'Jump Rope / Spot Jog Warm-up', detail: '5 minutes' },
+        { name: 'Tabata: 8 rounds × 20s work / 10s rest', detail: 'Burpees → Mountain Climbers → Squat Jumps → High Knees (repeat 2x)' },
+        { name: 'Staircase sprints (or incline treadmill)', detail: '10 rounds up + down | Rest 30s' },
+        { name: 'Abs: V-ups, Plank, Russian Twists', detail: '3 rounds × 15 each' },
+      ]},
+      { day: 'Thursday', title: 'Pull — Strength', type: 'strength', exercises: [
+        { name: 'Pull-ups or Assisted Pull-ups', detail: '4 sets × 6–8 reps | Rest 90s' },
+        { name: 'Barbell/DB Bent Row', detail: '4 sets × 10 reps | Rest 60s' },
+        { name: 'SUPERSET: Cable Row + Face Pulls', detail: '4 rounds × 12 each | Rest 60s' },
+        { name: 'Hammer Curls', detail: '4 sets × 12 reps | Rest 45s' },
+        { name: 'Straight Arm Pulldown', detail: '3 sets × 15 reps | Rest 45s' },
+      ]},
+      { day: 'Friday', title: 'Full Body — High Volume', type: 'strength', exercises: [
+        { name: 'Deadlift', detail: '4 sets × 6 reps | Heavy compound | Rest 90s' },
+        { name: 'SUPERSET: Goblet Squat + Push-up', detail: '4 rounds × 12 each | Rest 60s' },
+        { name: 'SUPERSET: DB Row + Shoulder Press', detail: '4 rounds × 12 each | Rest 60s' },
+        { name: 'Plank Circuit: Plank+Side+Reverse', detail: '3 rounds × 30 sec each | Rest 30s' },
+        { name: 'Burnout: 50 Squats + 30 Push-ups + 20 Burpees', detail: 'Complete ASAP. Time yourself.' },
+      ]},
+      { day: 'Saturday', title: 'Cardio — Long & Steady', type: 'cardio', exercises: [
+        { name: 'Run / Jog / Cycle / Swim', detail: '50–60 minutes Zone 2 cardio' },
+        { name: 'Stretching', detail: '15 min full body. Hold 45 sec each.' },
+      ]},
+      { day: 'Sunday', title: 'Active Recovery', type: 'rest', exercises: [
+        { name: 'Yoga / Foam Rolling', detail: '30 minutes. Focus on legs and back from the week.' },
+      ]},
+    ]
+  }
+];
+
+// =============================================
+// DATA — GROCERY LISTS
+// =============================================
+
+const groceryLists = [
+  [ // Month 1
+    { category: 'Proteins', items: [
+      { name: 'Eggs (dozen)', qty: '18 eggs/week' },
+      { name: 'Chicken breast', qty: '500g/week' },
+      { name: 'Fish (rohu/surmai)', qty: '300g/week' },
+      { name: 'Paneer (low-fat)', qty: '300g/week' },
+      { name: 'Moong/Toor Dal', qty: '500g/week' },
+      { name: 'Chana/Rajma', qty: '200g/week' },
+    ]},
+    { category: 'Vegetables', items: [
+      { name: 'Spinach (palak)', qty: '500g' },
+      { name: 'Tomatoes', qty: '500g' },
+      { name: 'Onions', qty: '500g' },
+      { name: 'Cucumber', qty: '4 pieces' },
+      { name: 'Capsicum', qty: '3 pieces' },
+      { name: 'Carrot', qty: '4 pieces' },
+      { name: 'Beans/Peas', qty: '200g' },
+    ]},
+    { category: 'Dairy', items: [
+      { name: 'Low-fat curd', qty: '500g' },
+      { name: 'Milk (toned)', qty: '1L' },
+      { name: 'Ghee', qty: '50g (small jar)' },
+    ]},
+    { category: 'Grains', items: [
+      { name: 'Whole wheat atta', qty: '1 kg' },
+      { name: 'Rice (white/brown)', qty: '500g' },
+      { name: 'Rolled Oats', qty: '500g' },
+      { name: 'Poha', qty: '200g' },
+      { name: 'Suji (rava)', qty: '200g' },
+    ]},
+    { category: 'Healthy Snacks', items: [
+      { name: 'Almonds', qty: '100g' },
+      { name: 'Walnuts', qty: '50g' },
+      { name: 'Roasted Chana', qty: '200g' },
+      { name: 'Makhana', qty: '100g' },
+      { name: 'Peanut Butter (natural)', qty: '1 jar' },
+    ]},
+    { category: 'Fruits', items: [
+      { name: 'Apple', qty: '4–5' },
+      { name: 'Banana', qty: '6–7' },
+      { name: 'Orange / Guava', qty: '4' },
+      { name: 'Papaya', qty: '½ piece' },
+    ]},
+    { category: 'Pantry', items: [
+      { name: 'Besan (gram flour)', qty: '200g' },
+      { name: 'Green tea bags', qty: '1 box' },
+      { name: 'Standard masalas', qty: 'Haldi, jeera, dhaniya, chilli' },
+      { name: 'Lemon', qty: '4–5' },
+      { name: 'Ginger-Garlic', qty: '100g each' },
+    ]},
+  ],
+  [ // Month 2 — adds tofu, sprouts
+    { category: 'Proteins', items: [
+      { name: 'Eggs (dozen)', qty: '18 eggs/week' },
+      { name: 'Chicken breast', qty: '600g/week' },
+      { name: 'Fish', qty: '300g/week' },
+      { name: 'Paneer (low-fat)', qty: '300g/week' },
+      { name: 'Dal (mixed — moong, masoor, toor)', qty: '500g' },
+      { name: 'Chole (kabuli chana)', qty: '300g' },
+      { name: 'Soya Granules', qty: '200g' },
+    ]},
+    { category: 'Vegetables', items: [
+      { name: 'Spinach', qty: '500g' },
+      { name: 'Broccoli (optional)', qty: '1 head' },
+      { name: 'Methi (fenugreek)', qty: '1 bunch' },
+      { name: 'Tomatoes, onions, garlic', qty: 'Standard qty' },
+      { name: 'Mixed vegetables', qty: '400g' },
+      { name: 'Drumstick', qty: '4 pieces' },
+    ]},
+    { category: 'Grains', items: [
+      { name: 'Brown rice', qty: '500g (switching from white)' },
+      { name: 'Whole wheat atta', qty: '1 kg' },
+      { name: 'Oats', qty: '500g' },
+      { name: 'Dalia (broken wheat)', qty: '250g' },
+    ]},
+    { category: 'Snacks + Extras', items: [
+      { name: 'Roasted Chana', qty: '200g' },
+      { name: 'Makhana', qty: '150g' },
+      { name: 'Flaxseeds', qty: '100g' },
+      { name: 'Mixed Nuts', qty: '100g' },
+      { name: 'Peanuts (raw, to roast)', qty: '200g' },
+    ]},
+    { category: 'Fruits', items: [
+      { name: 'Banana, Apple, Guava', qty: '5–6 each' },
+      { name: 'Watermelon / Papaya', qty: '½ piece' },
+    ]},
+  ],
+  [ // Month 3 — adds tofu, more fish
+    { category: 'Proteins', items: [
+      { name: 'Eggs', qty: '20/week (more egg whites)' },
+      { name: 'Chicken breast', qty: '700g/week' },
+      { name: 'Fish (varied — pomfret, rohu, surmai)', qty: '400g' },
+      { name: 'Tofu (firm)', qty: '400g' },
+      { name: 'Paneer (low-fat)', qty: '300g' },
+      { name: 'Dal + Chole + Rajma', qty: '300g each' },
+      { name: 'Soya Chunks', qty: '200g' },
+    ]},
+    { category: 'Vegetables (more variety)', items: [
+      { name: 'Spinach, Methi, Palak', qty: '600g' },
+      { name: 'Broccoli', qty: '1 head' },
+      { name: 'Zucchini / Ridge Gourd', qty: '3 pieces' },
+      { name: 'Bell peppers (all colors)', qty: '4' },
+      { name: 'Cucumber, Carrot, Tomato', qty: 'Standard' },
+    ]},
+    { category: 'Grains', items: [
+      { name: 'Brown rice', qty: '500g' },
+      { name: 'Whole wheat atta', qty: '1 kg' },
+      { name: 'Multigrain bread', qty: '1 loaf' },
+      { name: 'Oats', qty: '500g' },
+    ]},
+    { category: 'Dairy + Fats', items: [
+      { name: 'Low-fat curd', qty: '600g' },
+      { name: 'Almond butter or Peanut butter', qty: '1 jar' },
+      { name: 'Flaxseeds + Chia seeds (optional)', qty: '100g each' },
+    ]},
+  ],
+  [ // Month 4 — maximized protein
+    { category: 'Proteins', items: [
+      { name: 'Eggs', qty: '24/week (heavy on whites)' },
+      { name: 'Chicken breast', qty: '800g/week' },
+      { name: 'Fish', qty: '400g' },
+      { name: 'Tofu (firm)', qty: '500g' },
+      { name: 'Paneer', qty: '400g' },
+      { name: 'Soya Chunks', qty: '300g' },
+      { name: 'Dal + Chole + Rajma', qty: '300g each' },
+    ]},
+    { category: 'Vegetables', items: [
+      { name: 'All leafy greens', qty: '700g' },
+      { name: 'All other veggies', qty: 'Standard variety' },
+      { name: 'Sprouts (moong)', qty: '300g or grow at home' },
+    ]},
+    { category: 'Grains (reduced slightly)', items: [
+      { name: 'Brown rice', qty: '300g (reduced)' },
+      { name: 'Whole wheat atta', qty: '750g' },
+      { name: 'Oats', qty: '400g' },
+    ]},
+    { category: 'Snacks', items: [
+      { name: 'Roasted Chana', qty: '300g' },
+      { name: 'Makhana', qty: '200g' },
+      { name: 'Nuts (mixed)', qty: '150g' },
+      { name: 'Peanut / Almond Butter', qty: '1 jar' },
+    ]},
+    { category: 'Other', items: [
+      { name: 'Flaxseeds', qty: '150g' },
+      { name: 'Green tea', qty: '1 box' },
+      { name: 'Lemon, ginger, coriander', qty: 'Bulk' },
+    ]},
+  ]
+];
+
+// =============================================
+// STATE
+// =============================================
+
+let state = {
+  calories: 0,
+  protein: 0,
+  foodLog: [],
+  weights: [],
+  mealMonth: 0,
+  mealDay: 0,
+  workoutMonth: 0,
+  groceryMonth: 0,
+  exercises: {} // { "m0_d0_e0": true }
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('fitdesi_state');
+    if (saved) {
+      const s = JSON.parse(saved);
+      state = { ...state, ...s };
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('fitdesi_state', JSON.stringify(state));
+  } catch(e) {}
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  // match button
+  document.querySelectorAll('nav button').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(id)) b.classList.add('active');
+  });
+  if (id === 'progress') renderProgress();
+  if (id === 'meals') renderMeals();
+  if (id === 'workout') renderWorkout();
+  if (id === 'grocery') renderGrocery();
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+
+function updateDashboard() {
+  const remaining = Math.max(0, 1200 - state.calories);
+  document.getElementById('dash-consumed').innerHTML = `${state.calories}<span class="stat-unit">kcal</span>`;
+  document.getElementById('dash-remaining').innerHTML = `${remaining}<span class="stat-unit">kcal</span>`;
+  document.getElementById('dash-protein').innerHTML = `${state.protein}<span class="stat-unit">g</span>`;
+
+  const calPct = Math.min(100, Math.round(state.calories / 1200 * 100));
+  const protPct = Math.min(100, Math.round(state.protein / 100 * 100));
+  document.getElementById('cal-bar').style.width = calPct + '%';
+  document.getElementById('protein-bar').style.width = protPct + '%';
+  document.getElementById('cal-pct').textContent = calPct + '%';
+  document.getElementById('protein-pct').textContent = protPct + '%';
+
+  // Color bar red if over
+  const cb = document.getElementById('cal-bar');
+  if (state.calories > 1200) { cb.style.background = 'var(--red)'; cb.style.width = '100%'; }
+  else { cb.style.background = 'var(--accent)'; }
+}
+
+function logFood() {
+  const name = document.getElementById('food-name').value || 'Food item';
+  const cal = parseInt(document.getElementById('food-cal').value) || 0;
+  const protein = parseInt(document.getElementById('food-protein').value) || 0;
+
+  if (cal === 0 && protein === 0) { showToast('Please enter calories or protein!'); return; }
+
+  state.calories += cal;
+  state.protein += protein;
+  state.foodLog.push({ name, cal, protein, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+  saveState();
+  updateDashboard();
+  renderFoodLog();
+
+  document.getElementById('food-name').value = '';
+  document.getElementById('food-cal').value = '';
+  document.getElementById('food-protein').value = '';
+  showToast(`+${cal} kcal · +${protein}g protein logged!`);
+}
+
+function renderFoodLog() {
+  const list = document.getElementById('food-log-list');
+  if (state.foodLog.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No food logged yet</div>';
+    return;
+  }
+  list.innerHTML = state.foodLog.map((f,i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <div>
+        <div style="color:var(--text);font-weight:500">${f.name}</div>
+        <div style="color:var(--muted);font-size:11px">${f.time}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="color:var(--accent)">${f.cal} kcal</div>
+        <div style="color:var(--green);font-size:11px">${f.protein}g protein</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function clearLog() {
+  state.calories = 0;
+  state.protein = 0;
+  state.foodLog = [];
+  saveState();
+  updateDashboard();
+  renderFoodLog();
+  showToast('Daily log cleared!');
+}
+
+function logWeight() {
+  const w = parseFloat(document.getElementById('today-weight').value);
+  if (!w || w < 30 || w > 200) { showToast('Please enter a valid weight!'); return; }
+  const entry = {
+    date: new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'2-digit'}),
+    weight: w,
+    timestamp: Date.now()
+  };
+  state.weights.push(entry);
+  saveState();
+  document.getElementById('today-weight').value = '';
+  document.getElementById('last-weight').textContent = `Last logged: ${w} kg on ${entry.date}`;
+  showToast(`${w} kg logged!`);
+  if (document.getElementById('progress').classList.contains('active')) renderProgress();
+}
+
+// =============================================
+// MEALS
+// =============================================
+
+const dayNames = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+function selectMealMonth(idx, el) {
+  state.mealMonth = idx;
+  state.mealDay = 0;
+  document.querySelectorAll('#meal-month-tabs .month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderMeals();
+}
+
+function renderMeals() {
+  const nav = document.getElementById('day-nav');
+  const plan = mealPlans[state.mealMonth];
+  nav.innerHTML = plan.map((day, i) => `
+    <div class="day-btn ${day.isVeg ? 'veg' : ''} ${i === state.mealDay ? 'active' : ''}" onclick="selectDay(${i})">
+      ${day.isVeg ? '🟢' : '🟠'} ${dayNames[i]}
+    </div>
+  `).join('');
+  renderDayMeals();
+}
+
+function selectDay(i) {
+  state.mealDay = i;
+  renderMeals();
+}
+
+function renderDayMeals() {
+  const day = mealPlans[state.mealMonth][state.mealDay];
+  const totalCal = day.meals.reduce((s,m) => s+m.cal, 0);
+  const totalProt = day.meals.reduce((s,m) => s+m.protein, 0);
+
+  document.getElementById('day-summary').innerHTML = `
+    <div class="ds-item"><div class="ds-val">${totalCal}</div><div class="ds-label">kcal/day</div></div>
+    <div class="ds-item"><div class="ds-val">${totalProt}g</div><div class="ds-label">Protein</div></div>
+    <div class="ds-item"><div class="ds-val">${day.isVeg ? '🟢 Veg' : '🟠 Non-Veg'}</div><div class="ds-label">Day type</div></div>
+    <div class="ds-item"><div class="ds-val">${dayNames[state.mealDay]}</div><div class="ds-label">Day</div></div>
+    <div class="ds-item"><div class="ds-val">Month ${state.mealMonth+1}</div><div class="ds-label">Current month</div></div>
+  `;
+
+  document.getElementById('meal-display').innerHTML = day.meals.map(m => `
+    <div class="meal-card">
+      <div class="meal-header">
+        <div class="meal-type">${m.type}</div>
+        <div class="meal-macros">${m.cal} kcal &nbsp;·&nbsp; ${m.protein}g protein</div>
+      </div>
+      <div class="meal-name">${m.name} <span class="${day.isVeg ? 'veg-tag' : 'nonveg-tag'}">${day.isVeg ? '🥗 VEG' : '🍗 Non-Veg'}</span></div>
+      ${m.note ? `<div class="meal-note">📝 ${m.note}</div>` : ''}
+      <button class="btn small" style="margin-top:10px" onclick="logMeal(${m.cal},${m.protein},'${m.name.replace(/'/g,"\\'")}')">+ Log this meal</button>
+    </div>
+  `).join('');
+}
+
+function logMeal(cal, protein, name) {
+  state.calories += cal;
+  state.protein += protein;
+  state.foodLog.push({ name, cal, protein, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+  saveState();
+  updateDashboard();
+  showToast(`${name} logged! +${cal} kcal`);
+}
+
+// =============================================
+// WORKOUT
+// =============================================
+
+function selectWorkoutMonth(idx, el) {
+  state.workoutMonth = idx;
+  document.querySelectorAll('#workout-month-tabs .month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderWorkout();
+}
+
+function renderWorkout() {
+  const plan = workoutPlans[state.workoutMonth];
+  document.getElementById('workout-info').innerHTML = `
+    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+      <div>
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Month ${state.workoutMonth+1} Overview</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.6">${plan.info}</div>
+      </div>
+      ${plan.calorieBump > 0 ? `<div style="background:rgba(109,191,126,0.1);border:1px solid rgba(109,191,126,0.3);border-radius:8px;padding:10px 16px;white-space:nowrap;text-align:center">
+        <div style="color:var(--green);font-size:11px;font-weight:600;text-transform:uppercase">Calorie Adjustment</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--green)">+${plan.calorieBump} kcal</div>
+        <div style="font-size:11px;color:var(--muted)">On workout days</div>
+      </div>` : ''}
+    </div>
+  `;
+
+  document.getElementById('workout-display').innerHTML = plan.days.map((d, di) => {
+    const typeColor = d.type === 'strength' ? 'var(--accent2)' : d.type === 'cardio' ? 'var(--accent)' : 'var(--muted)';
+    return `
+    <div class="workout-card">
+      <div class="workout-day-label" style="color:${typeColor}">${d.day} · ${d.type.toUpperCase()}</div>
+      <div class="workout-title">${d.title}</div>
+      ${d.exercises.map((e, ei) => {
+        const key = `m${state.workoutMonth}_d${di}_e${ei}`;
+        const done = state.exercises[key];
+        return `
+        <div class="exercise-item ${done ? 'done-item' : ''}" onclick="toggleExercise('${key}', this)">
+          <div class="exercise-cb ${done ? 'done' : ''}"></div>
+          <div>
+            <div class="exercise-name">${e.name}</div>
+            <div class="exercise-detail">${e.detail}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+function toggleExercise(key, el) {
+  state.exercises[key] = !state.exercises[key];
+  saveState();
+  const cb = el.querySelector('.exercise-cb');
+  cb.classList.toggle('done', state.exercises[key]);
+  el.classList.toggle('done-item', state.exercises[key]);
+  if (state.exercises[key]) showToast('Exercise completed! 💪');
+}
+
+// =============================================
+// GROCERY
+// =============================================
+
+function selectGroceryMonth(idx, el) {
+  state.groceryMonth = idx;
+  document.querySelectorAll('.grocery-month-select .month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderGrocery();
+}
+
+function renderGrocery() {
+  const list = groceryLists[state.groceryMonth];
+  document.getElementById('grocery-display').innerHTML = list.map(cat => `
+    <div class="card">
+      <div class="grocery-category">${cat.category}</div>
+      ${cat.items.map(item => `
+        <div class="grocery-item">
+          <span>${item.name}</span>
+          <span class="grocery-qty">${item.qty}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// =============================================
+// PROGRESS
+// =============================================
+
+function renderProgress() {
+  // Weight log
+  const list = document.getElementById('weight-log-list');
+  if (state.weights.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No entries yet. Log weight from dashboard.</div>';
+  } else {
+    const sorted = [...state.weights].reverse();
+    list.innerHTML = sorted.map((w, i) => {
+      const prev = sorted[i+1];
+      const diff = prev ? (w.weight - prev.weight).toFixed(1) : null;
+      const changeClass = diff ? (diff < 0 ? 'down' : 'up') : '';
+      const changeText = diff ? `${diff > 0 ? '+' : ''}${diff} kg` : '—';
+      return `<div class="weight-log-row">
+        <div class="weight-date">${w.date}</div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="weight-val">${w.weight}<span style="font-size:13px;color:var(--muted)"> kg</span></div>
+          <div class="weight-change ${changeClass}">${changeText}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Chart
+  drawWeightChart();
+
+  // Milestones
+  const startWeight = state.weights.length > 0 ? state.weights[0].weight : 53;
+  const currentWeight = state.weights.length > 0 ? state.weights[state.weights.length-1].weight : 53;
+  const lost = (startWeight - currentWeight).toFixed(1);
+  const milestones = [
+    { label: 'First weigh-in logged', done: state.weights.length > 0 },
+    { label: 'Lost 0.5 kg', done: lost >= 0.5 },
+    { label: 'Lost 1 kg', done: lost >= 1 },
+    { label: 'Lost 2 kg', done: lost >= 2 },
+    { label: 'Lost 3 kg', done: lost >= 3 },
+    { label: 'Logged 7 days of food', done: state.foodLog.length >= 7 },
+    { label: 'Completed first workout week', done: Object.keys(state.exercises).filter(k => state.exercises[k]).length >= 15 },
+  ];
+  document.getElementById('milestone-display').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      ${milestones.map(m => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:${m.done ? 'rgba(109,191,126,0.1)' : 'var(--bg3)'};border-radius:8px;border:1px solid ${m.done ? 'rgba(109,191,126,0.3)' : 'var(--border)'}">
+          <div style="font-size:20px">${m.done ? '✅' : '⬜'}</div>
+          <div style="font-size:13px;color:${m.done ? 'var(--green)' : 'var(--muted)'}">${m.label}</div>
+        </div>
+      `).join('')}
+    </div>
+    ${state.weights.length > 0 ? `<div style="margin-top:16px;padding:14px;background:var(--bg3);border-radius:8px;font-size:14px">
+      <span style="color:var(--muted)">Start: </span><strong>${startWeight} kg</strong> &nbsp;→&nbsp;
+      <span style="color:var(--muted)">Current: </span><strong>${currentWeight} kg</strong> &nbsp;→&nbsp;
+      <span style="color:${lost >= 0 ? 'var(--green)' : 'var(--red)'}">Lost: ${lost} kg</span>
+    </div>` : ''}
+  `;
+}
+
+function drawWeightChart() {
+  const canvas = document.getElementById('weightChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 400;
+  canvas.height = 200;
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const weights = state.weights;
+  if (weights.length < 2) {
+    ctx.fillStyle = '#8a8070';
+    ctx.font = '13px DM Sans';
+    ctx.textAlign = 'center';
+    ctx.fillText('Log at least 2 weight entries to see chart', W/2, H/2);
+    return;
+  }
+
+  const vals = weights.map(w => w.weight);
+  const minV = Math.min(...vals) - 0.5;
+  const maxV = Math.max(...vals) + 0.5;
+  const pad = { t: 20, r: 20, b: 30, l: 40 };
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+
+  // Grid lines
+  ctx.strokeStyle = '#2e2b24';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (cH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    const val = (maxV - ((maxV - minV) / 4) * i).toFixed(1);
+    ctx.fillStyle = '#8a8070'; ctx.font = '11px DM Sans'; ctx.textAlign = 'right';
+    ctx.fillText(val, pad.l - 5, y + 4);
+  }
+
+  // Plot points
+  const pts = weights.map((w, i) => ({
+    x: pad.l + (i / (weights.length - 1)) * cW,
+    y: pad.t + cH - ((w.weight - minV) / (maxV - minV)) * cH
+  }));
+
+  // Fill gradient
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+  grad.addColorStop(0, 'rgba(232,184,75,0.25)');
+  grad.addColorStop(1, 'rgba(232,184,75,0)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, H - pad.b);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, H - pad.b);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = '#e8b84b';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Dots
+  pts.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8b84b';
+    ctx.fill();
+  });
+
+  // X labels (dates)
+  weights.forEach((w, i) => {
+    if (i % Math.max(1, Math.floor(weights.length/5)) === 0 || i === weights.length-1) {
+      ctx.fillStyle = '#8a8070';
+      ctx.font = '10px DM Sans';
+      ctx.textAlign = 'center';
+      ctx.fillText(w.date, pts[i].x, H - 5);
+    }
+  });
+}
+
+// =============================================
+// TOAST
+// =============================================
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =============================================
+// INIT
+// =============================================
+
+loadState();
+updateDashboard();
+renderFoodLog();
+renderMeals();
+renderGrocery();
+
+if (state.weights.length > 0) {
+  const last = state.weights[state.weights.length-1];
+  document.getElementById('last-weight').textContent = `Last logged: ${last.weight} kg on ${last.date}`;
+}
+
+</script>
+</body>
+</html>
